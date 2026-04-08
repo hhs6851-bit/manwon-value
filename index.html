@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>만원의 가치</title>
+    <style>
+        :root { 
+            --bg: #fcfcf9; --card: #ffffff; --border: #ecece2;
+            --gold: #d4a373; --pick: #a3b18a; --skip: #adb5bd;
+            --text-main: #344e41; --text-sub: #a5a58d;
+        }
+        body { background: var(--bg); color: var(--text-main); font-family: 'Pretendard', -apple-system, sans-serif; margin: 0; display: flex; flex-direction: column; align-items: center; -webkit-font-smoothing: antialiased; }
+        
+        .logo-area { margin-top: 50px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .manwon-symbol { 
+            width: 45px; height: 25px; border: 1.5px solid var(--text-sub); border-radius: 2px;
+            display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 800; color: var(--text-sub); letter-spacing: 1px;
+        }
+        .logo-text { font-size: 1.6rem; font-weight: 800; letter-spacing: -1px; color: var(--text-main); }
+
+        .header-panel { width: 100%; padding: 10px 0 35px; text-align: center; }
+        .sub-slogan { font-size: 0.9rem; color: var(--text-sub); font-weight: 600; line-height: 1.5; }
+
+        .korea-base { 
+            width: 88%; max-width: 580px; background: #f1f3f0; border-radius: 20px;
+            padding: 22px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .list-container { width: 92%; max-width: 600px; padding-bottom: 60px; }
+        .card-item { 
+            background: var(--card); border-radius: 24px; padding: 25px; margin-bottom: 15px; 
+            display: flex; align-items: center; justify-content: space-between;
+            box-shadow: 0 8px 20px rgba(52, 78, 65, 0.04); border: 1px solid var(--border);
+            cursor: pointer; transition: 0.3s;
+        }
+        
+        .country-name-wrapper { display: flex; align-items: center; gap: 8px; }
+        .flag-img { width: 24px; height: 16px; object-fit: cover; border-radius: 2px; border: 1px solid rgba(0,0,0,0.05); }
+        .country-name { font-size: 1.25rem; font-weight: 800; color: var(--text-main); }
+        
+        .tag { font-size: 0.65rem; font-weight: 800; padding: 4px 10px; border-radius: 50px; letter-spacing: 0.5px; margin-top: 8px; display: inline-block; }
+        .tag-best { background: #faedcd; color: #bc6c25; }
+        .tag-pick { background: #e9edc9; color: #606c38; }
+        .tag-skip { background: #f8f9fa; color: #adb5bd; }
+
+        .value-group { text-align: right; }
+        .index-val { font-size: 2.5rem; font-weight: 800; line-height: 1; letter-spacing: -1px; }
+        .color-gold { color: #bc6c25; }
+        .color-pick { color: #606c38; }
+        .color-skip { color: #adb5bd; }
+        .unit { font-size: 0.7rem; color: var(--text-sub); margin-top: 8px; font-weight: 800; }
+
+        #detail-layer { position: fixed; top: 100%; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 100; transition: 0.5s cubic-bezier(0.2, 1, 0.3, 1); overflow-y: auto; }
+        #detail-layer.active { top: 0; }
+        .close-btn { position: absolute; top: 30px; right: 30px; font-size: 2rem; color: var(--text-sub); cursor: pointer; }
+        
+        /* 상세 페이지 환율 표시 영역 */
+        .exchange-display { background: #f8f9f5; padding: 20px; border-radius: 18px; margin: 20px auto; width: fit-content; border: 1px dashed var(--border); }
+        .ex-label { font-size: 0.75rem; font-weight: 700; color: var(--text-sub); margin-bottom: 5px; }
+        .ex-value { font-size: 1.5rem; font-weight: 800; color: var(--text-main); }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 30px; }
+        .item-box { background: var(--card); padding: 25px; border-radius: 20px; text-align: center; border: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+
+    <div class="logo-area">
+        <div class="manwon-symbol">10,000</div>
+        <div class="logo-text">만원의 가치</div>
+    </div>
+
+    <div class="header-panel">
+        <div class="sub-slogan">지금 내 주머니 속 10,000원으로<br>빅맥을 몇 개나 살 수 있을까?</div>
+    </div>
+
+    <div class="korea-base">
+        <div>
+            <div class="country-name-wrapper">
+                <div style="font-size: 1.2rem; font-weight: 800;">대한민국</div>
+                <img src="https://flagcdn.com/w40/kr.png" class="flag-img" alt="KR">
+            </div>
+            <div style="font-size: 0.65rem; color: #a5a58d; font-weight: 700; margin-top: 4px;">BASE STANDARD</div>
+        </div>
+        <div style="text-align: right;">
+            <div style="font-size: 2rem; font-weight: 800; color: #606c38;">1.7 <span style="font-size: 0.8rem;">🍔</span></div>
+            <div style="font-size: 0.65rem; color: #a5a58d;">￦ 5,700 기준</div>
+        </div>
+    </div>
+
+    <div class="list-container" id="main-list"></div>
+
+    <div id="detail-layer">
+        <span class="close-btn" onclick="closeDetail()">✕</span>
+        <div style="text-align:center; padding: 80px 20px 40px;">
+            <img id="det-flag" src="" style="width: 50px; border-radius: 4px; margin-bottom: 15px;">
+            <h1 id="det-title" style="font-size: 2rem; font-weight: 800; margin: 0;">국가</h1>
+            
+            <div class="exchange-display">
+                <div class="ex-label">10,000 KRW =</div>
+                <div class="ex-value" id="det-exchange">0.00</div>
+            </div>
+
+            <div id="det-val" style="font-size: 6rem; font-weight: 800; margin: 10px 0; letter-spacing: -3px;">0.0</div>
+            <div style="font-size: 0.9rem; font-weight: 800; color: var(--text-sub); margin-bottom: 20px;">TOTAL BIG MACS</div>
+            <p id="det-msg" style="font-weight:600; font-size:1rem; color: #bc6c25; padding: 0 30px; word-break: keep-all;"></p>
+        </div>
+        
+        <div style="max-width:540px; margin: 0 auto; padding: 0 25px 80px;">
+            <div style="font-size:0.8rem; font-weight:800; color:var(--text-sub); border-bottom: 1.5px solid var(--border); padding-bottom:12px; letter-spacing: 1px;">LOCAL MARKET ANALYSIS</div>
+            <div class="grid-2" id="item-grid"></div>
+        </div>
+    </div>
+
+    <script>
+        const burgerPrices = { "KRW":5700, "USD":5.99, "JPY":480, "EUR":5.4, "CNY":25, "GBP":4.9, "AUD":7.5, "CAD":6.9, "VND":74000, "THB":130, "TWD":80, "PHP":170, "HKD":40, "SGD":6.5, "IDR":45000 };
+        const countries = ["USD", "JPY", "EUR", "CNY", "GBP", "AUD", "CAD", "VND", "THB", "TWD", "PHP", "HKD", "SGD", "IDR"];
+        const names = { "USD":"미국", "JPY":"일본", "EUR":"유럽", "CNY":"중국", "GBP":"영국", "AUD":"호주", "CAD":"캐나다", "VND":"베트남", "THB":"태국", "TWD":"대만", "PHP":"필리핀", "HKD":"홍콩", "SGD":"싱가포르", "IDR":"인도네시아" };
+        const codes = { "USD":"us", "JPY":"jp", "EUR":"eu", "CNY":"cn", "GBP":"gb", "AUD":"au", "CAD":"ca", "VND":"vn", "THB":"th", "TWD":"tw", "PHP":"ph", "HKD":"hk", "SGD":"sg", "IDR":"id" };
+        const symbols = { "USD":"$", "JPY":"¥", "EUR":"€", "CNY":"¥", "GBP":"£", "AUD":"A$", "CAD":"C$", "VND":"₫", "THB":"฿", "TWD":"NT$", "PHP":"₱", "HKD":"HK$", "SGD":"S$", "IDR":"Rp" };
+
+        const messageMap = {
+            "USD": "Hello! 미국에선 만원이 조금 작게 느껴지네요.", "JPY": "Ohayo! 엔저 시대, 일본 여행은 지금이 기회예요.", "VND": "Xin Chao! 베트남에선 만원이 선사하는 마법을 즐기세요.", "THB": "Sawasdee! 태국은 맛있는 음식을 마음껏 즐기기에 딱이죠.", "default": "환영합니다! 이 나라의 물가 가치를 확인해보세요."
+        };
+
+        const itemMap = {
+            "JPY": [{i:"🍜", n:"라멘 한 그릇", m:0.6}, {i:"☕", n:"편의점 커피", m:1.8}, {i:"🚇", n:"지하철", m:4.5}, {i:"🍺", n:"나마비루", m:2.5}],
+            "VND": [{i:"🍲", n:"쌀국수", m:2.8}, {i:"☕", n:"콩카페", m:4.0}, {i:"🛵", n:"그랩 바이크", m:6.0}, {i:"🍺", n:"타이거 맥주", m:7.0}],
+            "default": [{i:"🍽️", n:"일반 식사", m:0.8}, {i:"☕", n:"카페 커피", m:1.2}, {i:"🚕", n:"대중교통", m:0.6}, {i:"🍺", n:"현지 맥주", m:2.0}]
+        };
+
+        let currentRates = {};
+
+        async function init() {
+            const res = await fetch('https://open.er-api.com/v6/latest/KRW');
+            const data = await res.json();
+            currentRates = data.rates;
+            const krwBase = 1.7;
+            
+            const list = document.getElementById('main-list');
+            countries.forEach(code => {
+                const val = parseFloat((10000 * currentRates[code] / burgerPrices[code]).toFixed(1));
+                const krwPrice = Math.round(burgerPrices[code] / currentRates[code]);
+                
+                let tag = "", colorClass = "color-skip";
+                if (val >= 2.0) { tag = '<div class="tag tag-best">BEST CHOICE</div>'; colorClass = "color-gold"; }
+                else if (val > krwBase) { tag = '<div class="tag tag-pick">HOT PICK</div>'; colorClass = "color-pick"; }
+                else { tag = '<div class="tag tag-skip">LOW VALUE</div>'; colorClass = "color-skip"; }
+
+                list.innerHTML += `
+                    <div class="card-item" onclick="openDetail('${names[code]}', '${codes[code]}', '${val}', '${code}', '${colorClass}')">
+                        <div>
+                            <div class="country-name-wrapper">
+                                <div class="country-name">${names[code]}</div>
+                                <img src="https://flagcdn.com/w40/${codes[code]}.png" class="flag-img">
+                            </div>
+                            ${tag}
+                            <div style="font-size: 0.75rem; color: #a5a58d; margin-top: 6px; font-weight: 500;">빅맥 1개 ≈ ${krwPrice.toLocaleString()}원</div>
+                        </div>
+                        <div class="value-group">
+                            <div class="index-val ${colorClass}">${val}</div>
+                            <div class="unit">BURGERS</div>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function openDetail(name, flagCode, val, code, colorClass) {
+            document.getElementById('det-title').innerText = name;
+            document.getElementById('det-flag').src = `https://flagcdn.com/w160/${flagCode}.png`;
+            
+            // 만원 환산값 계산 및 표시
+            const localAmount = (10000 * currentRates[code]).toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 2});
+            document.getElementById('det-exchange').innerText = `${symbols[code]} ${localAmount}`;
+
+            const valEl = document.getElementById('det-val');
+            valEl.innerText = val; valEl.className = `index-val ${colorClass}`;
+            document.getElementById('det-msg').innerText = messageMap[code] || `반가워요! ${name}의 물가 가치를 확인해보세요.`;
+            
+            const items = itemMap[code] || itemMap["default"];
+            document.getElementById('item-grid').innerHTML = items.map(f => `
+                <div class="item-box">
+                    <div style="font-size:1.8rem; margin-bottom:10px;">${f.i}</div>
+                    <div style="font-weight:700; font-size:0.7rem; color:var(--text-sub);">${f.n}</div>
+                    <div style="color:var(--text-main); font-weight:800; font-size:1.3rem; margin-top:5px;">${(val * f.m).toFixed(1)}개</div>
+                </div>`).join('');
+
+            document.getElementById('detail-layer').classList.add('active');
+        }
+
+        function closeDetail() { document.getElementById('detail-layer').classList.remove('active'); }
+        init();
+    </script>
+</body>
+</html>
